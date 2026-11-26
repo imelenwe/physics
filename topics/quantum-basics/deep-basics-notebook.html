@@ -113,12 +113,15 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 13px; border-top: 
 
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">Covering the basics · updated 21 Nov 2026</span>
+    <span class="eyebrow">Covering the basics · updated 26 Nov 2026</span>
     <h1>Deep Quantum Basics</h1>
     <p class="lede">Small ideas that turned out to carry a lot. Each one has a reference id, the big statement to say out loud, why it is true, a worked example with real numbers, and a recall question. Try the recall before opening it.</p>
   </header>
 
   <nav class="toc" aria-label="Contents">
+    <div class="grp"><span>Postulates</span>
+      <a href="#a1"><b>A1</b>State, evolve, measure, combine</a>
+    </div>
     <div class="grp"><span>Measurement</span>
       <a href="#m1"><b>M1</b>Amplitude = overlap</a>
       <a href="#m2"><b>M2</b>Where the sandwich comes from</a>
@@ -161,9 +164,54 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 13px; border-top: 
       <a href="#q4"><b>Q4</b>Stabilizer = a check</a>
       <a href="#q5"><b>Q5</b>Normalizer: hidden errors</a>
     </div>
+    <div class="grp"><span>Gates</span>
+      <a href="#g1"><b>G1</b>Pauli facts</a>
+      <a href="#g2"><b>G2</b>Rotation gates</a>
+      <a href="#g3"><b>G3</b>ZZ = CNOT · Rz · CNOT</a>
+      <a href="#g4"><b>G4</b>Why Clifford is easy</a>
+    </div>
+    <div class="grp"><span>Computation</span>
+      <a href="#c1"><b>C1</b>P, NP and the salesman</a>
+      <a href="#c2"><b>C2</b>BQP and QMA</a>
+    </div>
   </nav>
 
   <main>
+    <!-- ============ POSTULATES ============ -->
+    <section class="part" id="postulates">
+      <h2>The postulates</h2>
+      <p class="intro">Four rules define quantum mechanics. The other cards in this notebook follow from them.</p>
+
+      <article class="card" id="a1">
+        <h3><span class="id">A1</span>State, evolve, measure, combine</h3>
+        <p class="stmt">A state is a unit vector. A closed system evolves by a unitary. The Born rule gives measurement probabilities. Joint systems use the tensor product.</p>
+        <p class="lbl">Example: one qubit, all four rules</p>
+<pre>1 State     |+⟩ = (|0⟩ + |1⟩)/√2        length: ½ + ½ = 1
+2 Evolve    Z|+⟩ = |−⟩                  Z is unitary
+3 Measure   p(0) = |⟨0|−⟩|² = ½          after the result 0, the state is |0⟩
+4 Combine   |−⟩ ⊗ |0⟩ = |−0⟩             2 qubits: 2² = 4 amplitudes</pre>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Postulate</th><th>Pure state</th><th>Density matrix</th></tr></thead>
+          <tbody>
+            <tr><td>1 State</td><td>unit vector |ψ⟩</td><td>ρ ≥ 0, tr ρ = 1</td></tr>
+            <tr><td>2 Evolve</td><td>|ψ⟩ → U|ψ⟩, U = e^(−iHt)</td><td>ρ → UρU†</td></tr>
+            <tr><td>3 Measure</td><td>p(m) = ⟨ψ|M<sub>m</sub>†M<sub>m</sub>|ψ⟩, Σ M<sub>m</sub>†M<sub>m</sub> = I</td><td>p(m) = tr(M<sub>m</sub>†M<sub>m</sub> ρ)</td></tr>
+            <tr><td>4 Combine</td><td>H<sub>A</sub> ⊗ H<sub>B</sub></td><td>ρ<sub>A</sub> = tr<sub>B</sub>(ρ<sub>AB</sub>)</td></tr>
+          </tbody>
+        </table></div>
+        <p class="lbl">What follows from the four rules</p>
+        <ul>
+          <li>No-cloning follows from rule 2. A copier must be linear, and a linear copier turns |+⟩ into a Bell state, not two copies.</li>
+          <li>A global phase has no effect. Rule 3 squares the amplitude, so the phase cancels.</li>
+          <li>Entanglement follows from rule 4. Some joint states cannot be written as |a⟩ ⊗ |b⟩.</li>
+          <li>Kraus maps and the Lindblad equation follow from rules 2 and 4. Evolve the system and the environment together, then trace out the environment (K1, L1).</li>
+        </ul>
+        <p class="limit">Rule 2 holds only for a closed system. An open system does not evolve by a unitary. Its evolution is a channel (K1).</p>
+        <p class="board">State, evolve, measure, combine.</p>
+        <details class="recall"><summary>Recall</summary><p>Which rule gives no-cloning? (Rule 2: a copier must be linear, and a linear copier fails on |+⟩.)</p></details>
+      </article>
+    </section>
+
     <!-- ============ MEASUREMENT ============ -->
     <section class="part" id="measurement">
       <h2>Measurement: from overlap to tr(something · ρ)</h2>
@@ -725,6 +773,181 @@ PFP = P g F P = −P F g P = −PFP     ⇒   PFP = 0   (α = 0 in Q1)</pre>
       </article>
     </section>
 
+    <!-- ============ GATES ============ -->
+    <section class="part" id="gates">
+      <h2>Gates</h2>
+      <p class="intro">The single-qubit and two-qubit gates that appear in every circuit, and why some circuits are easy for a normal computer.</p>
+
+      <article class="card" id="g1">
+        <h3><span class="id">G1</span>Pauli facts</h3>
+        <p class="stmt">The Pauli matrices I, X, Y, Z are a basis for all 2 × 2 matrices. Each one is Hermitian and unitary, and each one squares to I.</p>
+        <p class="lbl">The four matrices</p>
+<pre>I = [[1, 0], [0, 1]]
+X = [[0, 1], [1, 0]]      X|0⟩ = |1⟩,   X|1⟩ = |0⟩       bit flip
+Y = [[0,−i], [i, 0]]      Y|0⟩ = i|1⟩,  Y|1⟩ = −i|0⟩
+Z = [[1, 0], [0,−1]]      Z|0⟩ = |0⟩,   Z|1⟩ = −|1⟩      phase flip</pre>
+        <p class="lbl">Rules</p>
+<pre>X² = Y² = Z² = I          trace 0, eigenvalues +1 and −1
+XY = iZ   YZ = iX   ZX = iY        cyclic order; the reverse order gives −i
+XZ = −ZX                           two different Paulis anticommute
+HXH = Z   HZH = X                  the Hadamard swaps the X and Z axes
+
+eigenstates   Z: |0⟩, |1⟩     X: |+⟩, |−⟩     Y: |+i⟩, |−i⟩</pre>
+        <p class="limit">Z|0⟩ = |0⟩, not −|0⟩. Z changes the sign of the |1⟩ part only.</p>
+        <details class="recall"><summary>Recall</summary><p>What is ZX? (iY. And XZ = −iY.)</p></details>
+      </article>
+
+      <article class="card" id="g2">
+        <h3><span class="id">G2</span>Rotation gates: e^(−iθP/2)</h3>
+        <p class="stmt">A rotation gate is e^(−iθP/2), where P is a Pauli. Because P² = I, the gate equals cos(θ/2)·I − i·sin(θ/2)·P.</p>
+        <p class="lbl">Example: Rz(θ)</p>
+<pre>Rz(θ) = cos(θ/2)·[[1, 0], [0, 1]] − i·sin(θ/2)·[[1, 0], [0, −1]]
+      = [[cos(θ/2) − i·sin(θ/2), 0], [0, cos(θ/2) + i·sin(θ/2)]]
+      = [[e^(−iθ/2), 0], [0, e^(+iθ/2)]]</pre>
+        <p class="lbl">Why the cos and sin appear</p>
+        <ol>
+          <li>Write the series e<sup>x</sup> = 1 + x + x²/2! + … with x = −iθP/2.</li>
+          <li>Each even power of P equals I. Each odd power of P equals P.</li>
+          <li>The I terms add to cos(θ/2). The P terms add to −i·sin(θ/2).</li>
+        </ol>
+        <p class="lbl">The family</p>
+<pre>Rx(θ) = e^(−iθX/2)     Ry(θ) = e^(−iθY/2)     Rz(θ) = e^(−iθZ/2)
+RZZ(θ) = e^(−iθ·Z⊗Z/2)       Z⊗Z also squares to I, so the same rule holds
+
+P(θ) = [[1, 0], [0, e^(iθ)]] = e^(iθ/2)·Rz(θ)       the phase gate
+S = P(π/2)      T = P(π/4)      Rz(π) = −i·Z</pre>
+        <p class="limit">The phase gate P(θ) and Rz(θ) differ only by a global phase. They give the same physics, but the matrices are different.</p>
+        <details class="recall"><summary>Recall</summary><p>Rz(π) equals which Pauli, up to a global phase? (Z, because Rz(π) = −i·Z.)</p></details>
+      </article>
+
+      <article class="card" id="g3">
+        <h3><span class="id">G3</span>The ZZ gate: CNOT, Rz, CNOT</h3>
+        <p class="stmt">RZZ(θ) = e^(−iθ·Z⊗Z/2) is CNOT, then Rz(θ) on the target, then CNOT. It gives a phase that depends only on whether the two bits are the same.</p>
+<pre>q0 ──●───────────●──
+     │           │
+q1 ──⊕──Rz(θ)───⊕──</pre>
+        <p class="lbl">Example: follow the input |a, b⟩</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Step</th><th>Operation</th><th>Qubit 1 holds</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>CNOT writes a ⊕ b on qubit 1</td><td>a ⊕ b (0 if the bits are the same, 1 if not)</td></tr>
+            <tr><td>2</td><td>Rz(θ) on qubit 1 gives e^(−iθ/2) for 0 and e^(+iθ/2) for 1</td><td>a ⊕ b</td></tr>
+            <tr><td>3</td><td>CNOT removes the change from step 1</td><td>b</td></tr>
+          </tbody>
+        </table></div>
+        <p class="lbl">Check with the matrix (G2 rule)</p>
+<pre>e^(−iθ·ZZ/2) = cos(θ/2)·I⊗I − i·sin(θ/2)·Z⊗Z
+             = diag(e^(−iθ/2), e^(+iθ/2), e^(+iθ/2), e^(−iθ/2))
+                      00          01          10          11
+same bits → e^(−iθ/2)        different bits → e^(+iθ/2)</pre>
+        <p class="lbl">Where it appears</p>
+        <ul>
+          <li>The QAOA cost layer for MaxCut uses one RZZ for each edge. A cut edge has different bits on its two ends.</li>
+          <li>A Trotter step for a ZZ (Ising) coupling is one RZZ.</li>
+          <li>A general two-qubit block is exp(i(a·XX + b·YY + c·ZZ)) with single-qubit gates. It needs 3 CNOTs. With c = 0, it needs only 2.</li>
+          <li>CZ = diag(1, 1, 1, −1) is a ZZ-type gate. It equals RZZ(π/2) with single-qubit Z rotations, up to a global phase.</li>
+        </ul>
+        <p class="limit">The gate changes only phases. Alone, it does not change the probabilities of a Z-basis measurement. Its effect shows after another gate, such as a mixer, makes the phases interfere.</p>
+        <details class="recall"><summary>Recall</summary><p>What does the first CNOT write on qubit 1? (The parity a ⊕ b.)</p></details>
+      </article>
+
+      <article class="card" id="g4">
+        <h3><span class="id">G4</span>Why a normal computer simulates Clifford circuits easily</h3>
+        <p class="stmt">A Clifford gate changes every Pauli into a Pauli. Thus a normal computer can follow n Pauli labels instead of 2ⁿ amplitudes. This is the Gottesman–Knill theorem.</p>
+        <p class="lbl">Example: a Bell state from labels only</p>
+<pre>start |00⟩       labels Z⊗I and I⊗Z       each label keeps the state the same (+1)
+H on qubit 1     Z⊗I → X⊗I                because HZH = X
+CNOT 1 → 2       X⊗I → X⊗X,  I⊗Z → Z⊗Z
+result           labels {XX, ZZ}  =  the state (|00⟩ + |11⟩)/√2</pre>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Method</th><th>What you store</th><th>50 qubits</th></tr></thead>
+          <tbody>
+            <tr><td>All amplitudes</td><td>2ⁿ numbers</td><td>about 10¹⁵ numbers</td></tr>
+            <tr><td>Pauli labels</td><td>n labels, each n letters long</td><td>about 2,500 letters</td></tr>
+          </tbody>
+        </table></div>
+        <p class="lbl">Rule</p>
+        <ul>
+          <li>Clifford gates are the gates made from H, S and CNOT.</li>
+          <li>Clifford gates are not universal. Clifford + T is universal.</li>
+          <li>The labels are the stabilizers of Q4.</li>
+        </ul>
+        <p class="limit">T X T† = (X + Y)/√2. One Pauli becomes a sum of two Paulis. Each T gate can double the list, so a circuit with many T gates is hard to simulate.</p>
+        <p class="board">Clifford gates only rename Pauli labels. A T gate makes sums of labels.</p>
+        <details class="recall"><summary>Recall</summary><p>Is {H, S, CNOT} universal? (No. Add the T gate.)</p></details>
+      </article>
+    </section>
+
+    <!-- ============ COMPUTATION ============ -->
+    <section class="part" id="computation">
+      <h2>Computation: what is "hard"</h2>
+      <p class="intro">"Fast" means that the number of steps grows like a power, nᵏ. "Hard" means that it grows like 2ⁿ. At n = 100: n³ = 10⁶ steps, but 2ⁿ ≈ 10³⁰ steps.</p>
+
+      <article class="card" id="c1">
+        <h3><span class="id">C1</span>P, NP and the travelling salesman</h3>
+        <p class="stmt">P is the set of problems that a normal computer solves fast. NP is the set of problems where a normal computer checks a given answer fast.</p>
+        <p class="lbl">Example: the travelling salesman, 4 cities</p>
+        <p>A salesman starts at city A, visits each city once, and returns to A. He wants the shortest trip.</p>
+<pre>distances:   A–B = 1   A–C = 4   A–D = 2
+             B–C = 2   B–D = 5   C–D = 3
+
+A→B→C→D→A    1 + 2 + 3 + 2 =  8    shortest
+A→B→D→C→A    1 + 5 + 3 + 4 = 13
+A→C→B→D→A    4 + 2 + 5 + 2 = 13</pre>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Cities</th><th>Tours to try</th></tr></thead>
+          <tbody>
+            <tr><td>4</td><td>3</td></tr>
+            <tr><td>10</td><td>181,440</td></tr>
+            <tr><td>20</td><td>about 6 × 10¹⁶</td></tr>
+          </tbody>
+        </table></div>
+        <p class="lbl">Two questions about the same problem</p>
+<pre>"Is there a tour of 9 or less?"   given A→B→C→D→A:  1+2+3+2 = 8 ≤ 9  → yes
+                                  4 additions: fast to check  → in NP
+"Is 8 the shortest tour?"         you must compare it with every tour
+                                  slow to check  → NP-hard</pre>
+        <p class="lbl">NP-complete</p>
+        <ul>
+          <li>An NP-complete problem is in NP, and every NP problem converts to it fast. It is a "universal adapter".</li>
+          <li>Examples: SAT, 3-colouring, the yes/no salesman question, the yes/no MaxCut question.</li>
+          <li>If one NP-complete problem is fast, then every NP problem is fast, and P = NP.</li>
+        </ul>
+        <p class="limit">Nobody knows if P = NP. Most researchers think that P ≠ NP.</p>
+        <p class="board">P: solve fast. NP: check fast.</p>
+        <details class="recall"><summary>Recall</summary><p>You get a tour and the claim "less than 500 km". Is the check fast? (Yes. You add the legs.)</p></details>
+      </article>
+
+      <article class="card" id="c2">
+        <h3><span class="id">C2</span>BQP and QMA: the quantum versions</h3>
+        <p class="stmt">BQP is the set of problems that a quantum computer solves fast, with a correct answer at least 2/3 of the time. QMA is the set of problems where a quantum computer checks a given quantum state fast.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th></th><th>Solve fast</th><th>Check fast</th></tr></thead>
+          <tbody>
+            <tr><td>Normal computer</td><td>P</td><td>NP</td></tr>
+            <tr><td>Quantum computer</td><td>BQP</td><td>QMA</td></tr>
+          </tbody>
+        </table></div>
+        <p class="lbl">Example: what a quantum computer does and does not speed up</p>
+<pre>factoring (Shor)       about n³ quantum steps          → in BQP
+                       best known classical: about 2^(n^(1/3))
+search, N = 2¹⁰⁰        Grover: about √N = 2⁵⁰ ≈ 10¹⁵    → still exponential in n</pre>
+        <p class="lbl">Example: a QMA check</p>
+<pre>question:  is the ground energy of H below −5?
+given:     a state |ψ⟩
+check:     measure ⟨ψ|H|ψ⟩ = −5.2 < −5   → yes, checked fast
+find:      no fast method is known, even on a quantum computer</pre>
+        <p>The local Hamiltonian problem (estimate a ground energy) is QMA-complete. Thus VQE is a practical method, not a guarantee.</p>
+        <p class="lbl">Proven and believed</p>
+<pre>proven:     P ⊆ BPP ⊆ BQP ⊆ PSPACE        P ⊆ NP ⊆ PSPACE
+believed:   factoring is in BQP but is not NP-complete
+believed:   NP-complete problems are not in BQP
+unknown:    any proven relation between NP and BQP</pre>
+        <p class="limit">Nobody has proved that BQP is larger than P. Grover gives only a quadratic speedup, not an exponential one.</p>
+        <p class="board">BQP: a quantum computer solves fast. QMA: a quantum computer checks fast.</p>
+        <details class="recall"><summary>Recall</summary><p>Estimate the ground energy of a general local Hamiltonian. Which class? (QMA-complete.)</p></details>
+      </article>
+    </section>
   </main>
 
   <footer>Back to the <a href="../../index.html">physics index</a> or <a href="https://imelenwe.github.io/">Quantum Research &amp; Learnings</a>.</footer>

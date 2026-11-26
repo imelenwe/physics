@@ -62,5 +62,6 @@ Topic folders use short lowercase names with dashes, e.g. `topics/special-relati
   is, where classical physics fails, and how Planck's energy packets fixed it.
 - **Classical waves** (`topics/waves/`): one page: a wave as a delayed copy, the formula,
   the complex form (displacement + i·velocity), superposition.
-- **Quantum basics** (`topics/quantum-basics/`): the Deep Quantum Basics: Born rule and
-  trace, projectors vs observables, Kraus operators, Lindblad takeaways, T1 and T2.
+- **Quantum basics** (`topics/quantum-basics/`): the Deep Quantum Basics: the postulates,
+  Born rule and trace, projectors vs observables, Kraus operators, Lindblad takeaways, T1 and T2,
+  benchmarking, error correction, gates (Paulis, rotations, ZZ, Clifford) and complexity classes.
